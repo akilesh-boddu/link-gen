@@ -108,7 +108,7 @@ def deploy_cloudflare(dist, name, env):
     if not project:
         config = dist.parent / "wrangler.jsonc"
         if config.is_file():
-            match = re.search(r'"name"\\s*:\\s*"([a-z0-9-]+)"', config.read_text(encoding="utf-8"))
+            match = re.search(r'"name"\s*:\s*"([a-z0-9-]+)"', config.read_text(encoding="utf-8"))
             project = match.group(1) if match else ""
     project = project or "abyss"
     check = subprocess.run(["npx", "--yes", "wrangler", "pages", "project", "list"],
@@ -119,7 +119,7 @@ def deploy_cloudflare(dist, name, env):
             dist.parent, 120, env)
     output = run(["npx", "--yes", "wrangler", "pages", "deploy", str(dist),
                   "--project-name", project, "--branch", name], dist.parent, DEPLOY_TIMEOUT, env)
-    urls = re.findall(r"https://[A-Za-z0-9._-]+\\.pages\\.dev", output)
+    urls = re.findall(r"https://[A-Za-z0-9._-]+\.pages\.dev", output)
     if not urls:
         raise RuntimeError("Cloudflare deploy finished but did not return a Pages URL. " + output[-1000:])
     return {"provider": "Cloudflare Pages", "url": urls[-1], "log": output[-500:]}
@@ -150,7 +150,7 @@ def deploy_wasmer(work, name, env):
     if not manifest.is_file():
         raise RuntimeError("The source repository does not contain wasmer.toml.")
     manifest_text = manifest.read_text(encoding="utf-8")
-    package_match = re.search(r'(?m)^name\\s*=\\s*"([^"]+)"', manifest_text)
+    package_match = re.search(r'(?m)^name\s*=\s*"([^"]+)"', manifest_text)
     if not package_match:
         raise RuntimeError("Could not read the package name from wasmer.toml.")
     namespace, _, package_name = package_match.group(1).partition("/")
@@ -159,24 +159,24 @@ def deploy_wasmer(work, name, env):
     # Wasmer publishes package versions. A unique patch component makes every
     # scheduled run a distinct version even though each run starts from a fresh clone.
     version = f"2.0.{int(datetime.now(timezone.utc).timestamp())}"
-    if re.search(r'(?m)^version\\s*=\\s*"[^"]+"', manifest_text):
-        manifest_text = re.sub(r'(?m)^version\\s*=\\s*"[^"]+"',
+    if re.search(r'(?m)^version\s*=\s*"[^"]+"', manifest_text):
+        manifest_text = re.sub(r'(?m)^version\s*=\s*"[^"]+"',
                                f'version = "{version}"', manifest_text, count=1)
     else:
         raise RuntimeError("wasmer.toml is missing its package version.")
     manifest.write_text(manifest_text, encoding="utf-8")
     app_config = work / "app.yaml"
     app_config.write_text(
-        "kind: wasmer.io/App.v0\\n"
-        f"name: {app_name}\\n"
-        f"owner: {app_owner}\\n"
-        "package: .\\n",
+        "kind: wasmer.io/App.v0\n"
+        f"name: {app_name}\n"
+        f"owner: {app_owner}\n"
+        "package: .\n",
         encoding="utf-8",
     )
     binary = ensure_wasmer(env)
     output = run([binary, "deploy", "--non-interactive"], work, DEPLOY_TIMEOUT, env)
-    versioned = re.findall(r"https://[A-Za-z0-9.-]+\\.id\\.wasmer\\.app", output)
-    app_urls = re.findall(r"https://[A-Za-z0-9._-]+\\.wasmer\\.app", output)
+    versioned = re.findall(r"https://[A-Za-z0-9.-]+\.id\.wasmer\.app", output)
+    app_urls = re.findall(r"https://[A-Za-z0-9._-]+\.wasmer\.app", output)
     url = versioned[-1] if versioned else (app_urls[-1] if app_urls else "")
     if not url:
         raise RuntimeError("Wasmer deploy finished but no app URL was found in its output. " + output[-1200:])
@@ -200,7 +200,7 @@ def deploy_all(repo_url=None):
                 package = json.loads((work / "package.json").read_text(encoding="utf-8"))
                 scripts = package.get("scripts", {})
                 if "test" in scripts:
-                    run(["npm", "test", "--", "--run"], work, BUILD_TIMEOUT, env)
+                    run(["npm", "test"], work, BUILD_TIMEOUT, env)
                 if "build" in scripts:
                     run(["npm", "run", "build"], work, BUILD_TIMEOUT, env)
             dist = work / "dist"
