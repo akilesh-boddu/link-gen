@@ -25,7 +25,11 @@ log = logging.getLogger("link-gen")
 ROOT = Path(__file__).resolve().parent
 HISTORY = ROOT / ".deployments"
 HISTORY.mkdir(exist_ok=True)
-REPO_URL = os.getenv("SOURCE_REPO", "https://github.com/akilesh-him/abyss").strip()
+DEFAULT_REPO_URL = "https://github.com/akilesh-him/abyss"
+_configured_repo = os.getenv("SOURCE_REPO", "").strip()
+if _configured_repo.rstrip("/").removesuffix(".git").lower() == "https://github.com/akilesh-boddu/slipstream-fr":
+    _configured_repo = ""
+REPO_URL = _configured_repo or DEFAULT_REPO_URL
 PUBLIC_API_URL = os.getenv("PUBLIC_API_URL", "")
 WISP_URL = os.getenv("WISP_URL", "")
 BUILD_TIMEOUT = int(os.getenv("BUILD_TIMEOUT_SECONDS", "1800"))
