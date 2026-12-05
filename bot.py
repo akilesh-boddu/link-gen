@@ -35,9 +35,13 @@ async def handle_health_request(reader, writer):
             pass
 
 
+health_server = None
+
+
 async def start_health_server():
+    global health_server
     port = int(os.getenv("PORT", "10000"))
-    await asyncio.start_server(handle_health_request, "0.0.0.0", port)
+    health_server = await asyncio.start_server(handle_health_request, "0.0.0.0", port)
     log.info("Health server listening on port %s", port)
 
 
@@ -47,7 +51,7 @@ logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper(),
 log = logging.getLogger("repository-deployer")
 
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "").strip()
-DEPLOY_INTERVAL_MINUTES = max(5, int(os.getenv("DEPLOY_INTERVAL_MINUTES", "120")))
+DEPLOY_INTERVAL_MINUTES = 120
 ANNOUNCEMENT_CHANNEL_ID = os.getenv("ANNOUNCEMENT_CHANNEL_ID", "").strip()
 SOURCE_REPO = os.getenv("SOURCE_REPO", "https://github.com/akilesh-him/abyss").strip()
 
