@@ -16,14 +16,14 @@ async def handle_health_request(reader, writer):
         request_line = await asyncio.wait_for(reader.readline(), timeout=5)
         while True:
             header = await asyncio.wait_for(reader.readline(), timeout=5)
-            if header in (b"\\r\\n", b"\\n", b""):
+            if header in (b"\r\n", b"\n", b""):
                 break
         parts = request_line.decode("latin-1").strip().split()
         path = parts[1].split("?", 1)[0] if len(parts) >= 2 else ""
         status = "200 OK" if path in ("/", "/healthz") else "404 Not Found"
-        body = b"ok\\n" if status == "200 OK" else b"not found\\n"
-        writer.write((f"HTTP/1.1 {status}\\r\\nContent-Type: text/plain\\r\\n"
-                      f"Content-Length: {len(body)}\\r\\nConnection: close\\r\\n\\r\\n").encode() + body)
+        body = b"ok\n" if status == "200 OK" else b"not found\n"
+        writer.write((f"HTTP/1.1 {status}\r\nContent-Type: text/plain\r\n"
+                      f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n").encode() + body)
         await writer.drain()
     except (asyncio.TimeoutError, ValueError, ConnectionError):
         pass
@@ -88,9 +88,9 @@ def result_embed(record: dict, heading: str):
         if result.get("url"):
             value = f"[Open deployment]({result['url']})"
             if result.get("stable_url") and result["stable_url"] != result["url"]:
-                value += f"\\n[Stable app URL]({result['stable_url']})"
+                value += f"\n[Stable app URL]({result['stable_url']})"
             if result.get("version"):
-                value += f"\\nVersion: `{result['version']}`"
+                value += f"\nVersion: `{result['version']}`"
         else:
             value = "Deployment failed: " + result.get("error", "Unknown error")[:700]
         embed.add_field(name=provider, value=value, inline=True)
@@ -143,7 +143,7 @@ class CmdsGroup(app_commands.Group):
         persist_env_value("ANNOUNCEMENT_CHANNEL_ID", str(channel.id))
         persist_env_value("GUILD_ID", str(interaction.guild_id))
         await interaction.response.send_message(
-            f"Setup complete. Deployment results will be posted in {channel.mention}.\\n"
+            f"Setup complete. Deployment results will be posted in {channel.mention}.\n"
             f"Current source: `{deployer.REPO_URL}`. Schedule: every {DEPLOY_INTERVAL_MINUTES} minutes.",
             ephemeral=True,
         )
