@@ -166,13 +166,8 @@ def deploy_wasmer(work, name, env):
         raise RuntimeError("wasmer.toml is missing its package version.")
     manifest.write_text(manifest_text, encoding="utf-8")
     app_config = work / "app.yaml"
-    app_config.write_text(
-        "kind: wasmer.io/App.v0\n"
-        f"name: {app_name}\n"
-        f"owner: {app_owner}\n"
-        "package: .\n",
-        encoding="utf-8",
-    )
+    if not app_config.is_file():
+        raise RuntimeError("The source repository must include app.yaml with its Wasmer app identity.")
     binary = ensure_wasmer(env)
     output = run([binary, "deploy", "--non-interactive"], work, DEPLOY_TIMEOUT, env)
     versioned = re.findall(r"https://[A-Za-z0-9.-]+\.id\.wasmer\.app", output)
@@ -185,9 +180,9 @@ def deploy_wasmer(work, name, env):
 
 
 def deploy_all(repo_url=None):
+    source = normalize_repo_url(repo_url or REPO_URL)
     if not lock.acquire(blocking=False):
         raise RuntimeError("A deployment is already running. Wait for it to finish.")
-    source = normalize_repo_url(repo_url or REPO_URL)
     started = datetime.now(timezone.utc).isoformat()
     record = {"id": slug(), "source_repo": source, "started": started, "status": "building", "results": []}
     try:
