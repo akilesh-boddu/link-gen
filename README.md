@@ -35,7 +35,6 @@ Optional:
 - `CLOUDFLARE_PROJECT` (otherwise read from `wrangler.jsonc`)
 - `WASMER_OWNER` and `WASMER_APP_NAME` (otherwise inferred from `wasmer.toml`)
 - `ANNOUNCEMENT_CHANNEL_ID` (set automatically by `/cmds setup`)
-- `DEPLOY_INTERVAL_MINUTES` (defaults to `120`)
 - `BUILD_TIMEOUT_SECONDS` (defaults to `1800`)
 - `DEPLOY_TIMEOUT_SECONDS` (defaults to `600`)
 - `ADMIN_PASSWORD`, `PUBLIC_API_URL`, `WISP_URL`, `PORT`
