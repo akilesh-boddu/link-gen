@@ -48,7 +48,7 @@ async def start_health_server():
 load_dotenv()
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper(),
                     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s")
-log = logging.getLogger("repository-deployer")
+log = logging.getLogger("abyss-bot")
 
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "").strip()
 DEPLOY_INTERVAL_MINUTES = 120
