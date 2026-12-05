@@ -20,7 +20,7 @@ from fastapi.staticfiles import StaticFiles
 
 load_dotenv()
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper(), format="%(asctime)s %(levelname)s %(message)s")
-log = logging.getLogger("link-gen")
+log = logging.getLogger("abyss")
 
 ROOT = Path(__file__).resolve().parent
 HISTORY = ROOT / ".deployments"
@@ -37,7 +37,7 @@ DEPLOY_TIMEOUT = int(os.getenv("DEPLOY_TIMEOUT_SECONDS", "600"))
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 lock = threading.Lock()
 security = HTTPBasic()
-app = FastAPI(title="Repository Link Generator")
+app = FastAPI(title="Abyss")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
 
@@ -190,7 +190,7 @@ def deploy_all(repo_url=None):
     started = datetime.now(timezone.utc).isoformat()
     record = {"id": slug(), "source_repo": source, "started": started, "status": "building", "results": []}
     try:
-        with tempfile.TemporaryDirectory(prefix="link-gen-") as temp:
+        with tempfile.TemporaryDirectory(prefix="abyss-") as temp:
             work = Path(temp) / "source"
             env = provider_env()
             run(["git", "clone", "--depth", "1", source, str(work)], Path(temp), 300, env)
